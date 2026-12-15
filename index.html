@@ -82,6 +82,10 @@ input:focus,textarea:focus{outline:0;border-color:var(--gold);background:rgba(25
 .c:nth-child(2n) div:before{animation-delay:.35s}
 @keyframes sweep{from{background-position:100% 0}to{background-position:0% 0}}
 @media(prefers-reduced-motion:reduce){.c div:before{animation-duration:8s}}
+.submit:disabled{opacity:.6;cursor:wait;transform:none}
+.msgbox{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;text-align:center;font-weight:600;font-size:15px;line-height:1.6;background:rgba(37,211,102,.16);border:1px solid rgba(37,211,102,.5);color:#b6f5cf}
+.msgbox.bad2{background:rgba(255,90,90,.14);border-color:rgba(255,90,90,.5);color:#ffb3b3}
+.msgbox.show{display:block}
 </style>
 </head>
 <body>
@@ -143,11 +147,13 @@ input:focus,textarea:focus{outline:0;border-color:var(--gold);background:rgba(25
     </div>
     <div class="err" id="courseErr">একটি কোর্স সিলেক্ট করুন</div>
 
-    <button class="submit" type="submit">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.2L2 22l4.9-1.3A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-2.9.8.8-2.8-.2-.3a9 9 0 1 1 7.2 3.8zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.4-.1-.6.1-.7.9-.9 1.1-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.1c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.7 4.1c1.7.7 2.4.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg>
-      WhatsApp-এ পাঠান
+    <button class="submit" type="submit" id="submitBtn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+      <span id="btnTxt">আবেদন জমা দিন</span>
     </button>
-    <p class="note">সাবমিট করলে WhatsApp খুলবে — সেখানে "Send" চাপলেই মেসেজ চলে যাবে।</p>
+    <p class="note">আবেদন জমা দিলে আমাদের টিম আপনার সাথে যোগাযোগ করবে।</p>
+    <div class="msgbox" id="okBox" role="status">✅ আপনার আবেদন সফলভাবে জমা হয়েছে! শীঘ্রই আমরা যোগাযোগ করব।</div>
+    <div class="msgbox bad2" id="failBox" role="alert">❌ আবেদন জমা হয়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।</div>
   </form>
 
   <div class="stats">
@@ -157,10 +163,20 @@ input:focus,textarea:focus{outline:0;border-color:var(--gold);background:rgba(25
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const WHATSAPP_NUMBER="8801786945337";
-// Google Apps Script Web App URL (setup-guide.txt দেখো). খালি থাকলে শুধু WhatsApp-এ যাবে।
-const SHEET_URL="";
+const firebaseConfig = {
+  apiKey: "AIzaSyAWyF1MfgEpkS6XdUTHXY-c-74W3UwSLoc",
+  authDomain: "panchanettraningcenter-ee11c.firebaseapp.com",
+  projectId: "panchanettraningcenter-ee11c",
+  storageBucket: "panchanettraningcenter-ee11c.firebasestorage.app",
+  messagingSenderId: "864378298645",
+  appId: "1:864378298645:web:58b00e653fe55a1139891c",
+  measurementId: "G-KPE1WVN17"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
 const $=id=>document.getElementById(id);
 const bn2en=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
 // আজকের তারিখের পরের তারিখ সিলেক্ট করা যাবে না
@@ -176,7 +192,7 @@ $('phone').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[
 ['name','phone','dob','address'].forEach(i=>$(i).addEventListener('input',()=>$(i).classList.remove('bad')));
 document.querySelectorAll('input[name=course]').forEach(r=>r.addEventListener('change',()=>$('courseErr').classList.remove('show')));
 
-$('form').addEventListener('submit',e=>{
+$('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('name').value.trim();
   const phone=bn2en($('phone').value.trim()).replace(/[\s-]/g,'');
@@ -194,29 +210,28 @@ $('form').addEventListener('submit',e=>{
   if(!sel)valid=false;
   if(!valid)return;
 
-  const msg=`নতুন ভর্তি আবেদন 📚
-
-নাম: ${name}
-ফোন: ${phone}
-ঠিকানা: ${address}
-জন্ম তারিখ: ${dob}
-বয়স: ${ageText}
-পছন্দের কোর্স: ${sel.value}`;
-  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
-
-  // ডাটাবেজে (Google Sheet) সেভ
-  if(SHEET_URL){
-    try{
-      fetch(SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,
-        headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({name,phone,address,dob,age:ageText,course:sel.value})});
-    }catch(err){}
+  const btn=$('submitBtn'),txt=$('btnTxt');
+  $('okBox').classList.remove('show');$('failBox').classList.remove('show');
+  btn.disabled=true;txt.textContent='জমা হচ্ছে...';
+  try{
+    await db.collection('applications').add({
+      name,phone,address,
+      dob:dobRaw,
+      age:ageText,
+      course:sel.value,
+      status:'new',
+      source:'website',
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $('form').reset();
+    $('okBox').classList.add('show');
+    $('okBox').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){
+    console.error(err);
+    $('failBox').classList.add('show');
+  }finally{
+    btn.disabled=false;txt.textContent='আবেদন জমা দিন';
   }
-
-  // WhatsApp খোলা
-  const w=window.open(url,"_blank");
-  if(!w)location.href=url;
-  $('form').reset();
 });
 
 // ===== কাউন্টডাউন: ভর্তি শেষের সময় এখানে বদলাও =====
