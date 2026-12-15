@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>কোর্স ভর্তি ফর্ম – Creative IT Institute</title>
- <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +86,172 @@ input:focus,textarea:focus{outline:0;border-color:var(--gold);background:rgba(25
 .msgbox{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;text-align:center;font-weight:600;font-size:15px;line-height:1.6;background:rgba(37,211,102,.16);border:1px solid rgba(37,211,102,.5);color:#b6f5cf}
 .msgbox.bad2{background:rgba(255,90,90,.14);border-color:rgba(255,90,90,.5);color:#ffb3b3}
 .msgbox.show{display:block}
+/* ===== Premium course cards ===== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+/* ঢোকার সময় একটার পর একটা ভেসে ওঠা */
+.courses .c{opacity:0;transform:translateY(22px) scale(.97);animation:cardIn .75s cubic-bezier(.2,.8,.2,1) forwards}
+.courses .c:nth-child(1){animation-delay:.05s}.courses .c:nth-child(2){animation-delay:.13s}
+.courses .c:nth-child(3){animation-delay:.21s}.courses .c:nth-child(4){animation-delay:.29s}
+.courses .c:nth-child(5){animation-delay:.37s}.courses .c:nth-child(6){animation-delay:.45s}
+@keyframes cardIn{to{opacity:1;transform:none}}
+/* কার্ড বডি: গ্লাস + হালকা শাইন লেয়ার */
+.c div{
+  background-color:rgba(255,255,255,.05);
+  background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);
+  background-size:250% 100%;background-position:160% 0;background-repeat:no-repeat;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s,background-position .9s ease;
+}
+/* ঘুরন্ত গ্র্যাডিয়েন্ট বর্ডার (conic) */
+.c div:before{
+  inset:-1.5px;padding:1.5px;
+  background:conic-gradient(from var(--ang),transparent 0 62%,#f5c542 74%,#ff4d5e 86%,#3ec9f0 94%,transparent 100%);
+  background-size:auto;background-position:0 0;
+  animation:spin 5.5s linear infinite;
+  opacity:.7;filter:drop-shadow(0 0 6px rgba(245,197,66,.5));
+  transition:opacity .4s;
+}
+.c:nth-child(2n) div:before{animation-delay:0s;animation-direction:reverse}
+@keyframes spin{to{--ang:360deg}}
+/* আইকন ভাসা */
+.c .ic{transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .3s;animation:floaty 3.8s ease-in-out infinite}
+.c:nth-child(2n) .ic{animation-delay:-1.9s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* হোভার */
+.c:hover div{
+  transform:translateY(-5px) scale(1.015);border-color:rgba(255,255,255,.4);
+  box-shadow:0 22px 40px -18px rgba(245,197,66,.45),0 0 0 1px rgba(255,255,255,.06) inset;
+  background-position:-60% 0;
+}
+.c:hover div:before{opacity:1;animation-duration:2.4s}
+.c:hover .ic{transform:scale(1.12) rotate(-7deg);animation-play-state:paused}
+.c:active div{transform:translateY(-1px) scale(.985)}
+/* সিলেক্টেড */
+.c input:checked+div{
+  background-image:none;
+  box-shadow:0 0 0 1px rgba(245,197,66,.55),0 18px 40px -14px rgba(245,197,66,.65);
+  animation:glowPulse 2.6s ease-in-out infinite;
+}
+.c input:checked+div:before{opacity:1;animation-duration:3s}
+.c input:checked+div:after{animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 1px rgba(245,197,66,.5),0 14px 34px -14px rgba(245,197,66,.55)}50%{box-shadow:0 0 0 1px rgba(245,197,66,.8),0 20px 46px -12px rgba(245,197,66,.85)}}
+@media(prefers-reduced-motion:reduce){
+  .courses .c{animation:none;opacity:1;transform:none}
+  .c div:before,.c .ic,.c input:checked+div{animation:none}
+}
+
+
+/* ===== Ultra-premium layer: spotlight + 3D tilt + gradient select + burst + shine ===== */
+@property --sp{syntax:'<number>';inherits:true;initial-value:0}
+.c div{
+  background-image:
+    radial-gradient(230px circle at var(--mx,50%) var(--my,50%),rgba(245,197,66,calc(.22*var(--sp))),rgba(62,201,240,calc(.08*var(--sp))) 45%,transparent 70%),
+    linear-gradient(110deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);
+  background-size:100% 100%,250% 100%;
+  background-position:0 0,160% 0;
+  background-repeat:no-repeat;
+  transition:--sp .35s ease,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s,background-position .9s ease;
+  will-change:transform;
+}
+.c:hover{--sp:1}
+.c:hover div{
+  transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px) scale(1.02);
+  background-position:0 0,-60% 0;
+}
+.c input:checked+div{
+  background-image:
+    radial-gradient(230px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,calc(.12*var(--sp))),transparent 65%),
+    linear-gradient(135deg,rgba(245,197,66,.26),rgba(255,77,94,.16) 50%,rgba(62,201,240,.22));
+  background-size:100% 100%,220% 220%;
+  background-position:0 0,0% 50%;
+  animation:glowPulse 2.6s ease-in-out infinite,gradShift 7s ease-in-out infinite;
+}
+@keyframes gradShift{0%,100%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}}
+.c input:checked+div .ic{box-shadow:0 0 0 0 rgba(245,197,66,.55);animation:floaty 3.8s ease-in-out infinite,ring 2s ease-out infinite}
+@keyframes ring{to{box-shadow:0 0 0 13px rgba(245,197,66,0)}}
+.c input:checked+div b{background:linear-gradient(90deg,#fff,#f5c542);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* সিলেক্ট করলে চারদিকে রিং ছড়ায় */
+.c:after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0}
+.c.burst:after{animation:burst .75s ease-out}
+@keyframes burst{0%{opacity:1;box-shadow:0 0 0 0 rgba(245,197,66,.75)}100%{opacity:0;box-shadow:0 0 0 28px rgba(245,197,66,0)}}
+/* ফর্ম কার্ড ও ব্যানার ঢোকার এনিমেশন */
+.banner{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.head{animation:rise .8s .08s cubic-bezier(.2,.8,.2,1) both}
+.card{animation:rise .9s .16s cubic-bezier(.2,.8,.2,1) both}
+.stats{animation:rise .9s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* ইনপুট ফোকাসে আইকন জ্বলে ওঠে */
+.f svg{transition:opacity .3s,transform .3s,stroke .3s}
+.f:focus-within svg{opacity:1;stroke:#f5c542}
+/* সাবমিট বাটন: শাইন + প্রেস */
+.submit{position:relative;overflow:hidden;isolation:isolate}
+.submit:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-120%);animation:btnShine 3.6s ease-in-out infinite}
+@keyframes btnShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.submit:hover{transform:translateY(-3px) scale(1.01)}
+.submit:active{transform:scale(.98)}
+.submit svg{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.submit:hover svg{transform:translateX(3px) rotate(-8deg)}
+/* সফল হলে কনফেটি */
+.spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:50;animation:fly 1.1s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.4);opacity:0}}
+.msgbox.show{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){
+  .banner,.head,.card,.stats,.msgbox.show{animation:none}
+  .submit:before,.c input:checked+div,.c input:checked+div .ic{animation:none}
+  .c.burst:after{animation:none}
+}
+.c div>span:last-child{padding-right:22px}
+
+/* ===== Smart-premium card design ===== */
+.courses{gap:14px}
+.c{isolation:isolate}
+.c:nth-child(1){--a:#b69bff;--b:#6d5dfc}
+.c:nth-child(2){--a:#5fd0ff;--b:#2f6bff}
+.c:nth-child(3){--a:#ff8fc4;--b:#e0388d}
+.c:nth-child(4){--a:#ffb36b;--b:#f0561a}
+.c:nth-child(5){--a:#5eead4;--b:#10a37f}
+.c:nth-child(6){--a:#ffd76a;--b:#e59a00}
+.c div{
+  min-height:78px;padding:15px 16px;border-radius:20px;gap:14px;
+  background-color:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 28px -20px rgba(0,0,0,.8);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+/* মোটা, রঙিন ঘুরন্ত বর্ডার */
+.c div:before{
+  inset:-1px;padding:2px;border-radius:inherit;
+  background:conic-gradient(from var(--ang),transparent 0 38%,var(--b) 56%,var(--a) 76%,#fff 88%,transparent 100%);
+  opacity:.95;filter:drop-shadow(0 0 7px var(--a));animation-duration:6s;
+}
+/* কার্ডের নিচে রঙিন আভা */
+.c:before{content:"";position:absolute;inset:8px 12px -8px;border-radius:20px;z-index:-1;
+  background:linear-gradient(135deg,var(--a),var(--b));filter:blur(22px);opacity:.10;transition:opacity .45s}
+.c:hover:before{opacity:.38}
+.c:has(input:checked):before{opacity:.5}
+/* আইকন টাইল */
+.c .ic{width:48px;height:48px;border-radius:15px;font-size:0;color:#fff;
+  background:linear-gradient(135deg,var(--a),var(--b));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 20px -8px var(--b)}
+.c input:checked+div .ic{background:linear-gradient(135deg,var(--a),var(--b))}
+.c .ic svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+@keyframes ring{to{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 13px rgba(255,255,255,0)}}
+.c input:checked+div .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 0 var(--a)}
+/* টাইটেল */
+.c b{font-size:14.5px;letter-spacing:.1px}
+.c small{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:999px;font-size:11px;letter-spacing:.4px;
+  color:#ffe9a6;background:rgba(245,197,66,.13);border:1px solid rgba(245,197,66,.3)}
+.c div>span:last-child{padding-right:36px}
+/* ডানদিকের সিলেক্ট ইন্ডিকেটর */
+.c div:after{content:"";position:absolute;right:15px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.28);transition:border-color .3s,transform .3s}
+.c:hover div:after{border-color:var(--a)}
+.c input:checked+div:after{content:"✓";right:15px;top:50%;width:22px;height:22px;
+  background:linear-gradient(135deg,var(--a),var(--b));border:0;color:#fff;font-size:12px;font-weight:800;
+  display:grid;place-items:center;box-shadow:0 4px 12px -2px var(--b)}
+.c:after{border-radius:20px}
+@keyframes burst{0%{opacity:1;box-shadow:0 0 0 0 var(--a)}100%{opacity:0;box-shadow:0 0 0 28px transparent}}
+.c input:checked+div{border-color:transparent}
 </style>
 </head>
 <body>
@@ -139,12 +304,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--gold);background:rgba(25
 
     <label class="l">পছন্দের কোর্স সিলেক্ট করুন <span>*</span></label>
     <div class="courses" id="courses">
-      <label class="c"><input type="radio" name="course" value="Web Design for Freelancing"><div><span class="ic">🎨</span><span><b>Web Design</b><small>for Freelancing</small></span></div></label>
-      <label class="c"><input type="radio" name="course" value="Web Design & Development for Freelancing"><div><span class="ic">💻</span><span><b>Web Design & Development</b><small>for Freelancing</small></span></div></label>
-      <label class="c"><input type="radio" name="course" value="Graphics Design"><div><span class="ic">🖌️</span><span><b>Graphics Design</b></span></div></label>
-      <label class="c"><input type="radio" name="course" value="Graphics Design for Freelancing"><div><span class="ic">🚀</span><span><b>Graphics Design</b><small>for Freelancing</small></span></div></label>
-      <label class="c"><input type="radio" name="course" value="IT Support Service"><div><span class="ic">🛠️</span><span><b>IT Support Service</b></span></div></label>
-      <label class="c"><input type="radio" name="course" value="Digital Marketing"><div><span class="ic">📈</span><span><b>Digital Marketing</b></span></div></label>
+      <label class="c"><input type="radio" name="course" value="Web Design for Freelancing"><div><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M3 9h18M9 9v12"/></svg></span><span><b>Web Design</b><small>for Freelancing</small></span></div></label>
+      <label class="c"><input type="radio" name="course" value="Web Design & Development for Freelancing"><div><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><span><b>Web Design & Development</b><small>for Freelancing</small></span></div></label>
+      <label class="c"><input type="radio" name="course" value="Graphics Design"><div><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></span><span><b>Graphics Design</b></span></div></label>
+      <label class="c"><input type="radio" name="course" value="Graphics Design for Freelancing"><div><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span><b>Graphics Design</b><small>for Freelancing</small></span></div></label>
+      <label class="c"><input type="radio" name="course" value="IT Support Service"><div><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4" height="6" rx="1.5"/><rect x="17.5" y="14" width="4" height="6" rx="1.5"/><path d="M20 20c0 1.6-2 2-5 2"/></svg></span><span><b>IT Support Service</b></span></div></label>
+      <label class="c"><input type="radio" name="course" value="Digital Marketing"><div><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><b>Digital Marketing</b></span></div></label>
     </div>
     <div class="err" id="courseErr">একটি কোর্স সিলেক্ট করুন</div>
 
@@ -226,6 +391,7 @@ $('form').addEventListener('submit',async e=>{
     });
     $('form').reset();
     $('okBox').classList.add('show');
+    celebrate(btn);
     $('okBox').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(err){
     console.error(err);
@@ -248,6 +414,116 @@ const DEADLINE="2026-12-31T23:59:59+06:00";
     $('cm').textContent=b(Math.floor(s%3600/60));$('cs').textContent=b(s%60);return true;
   }
   if(tick())setInterval(tick,1000);
+})();
+
+// ===== প্রিমিয়াম ইফেক্ট: স্পটলাইট + 3D টিল্ট + বার্স্ট + কনফেটি =====
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+    document.querySelectorAll('.courses .c').forEach(c=>{
+      c.addEventListener('mousemove',e=>{
+        const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+        c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');
+        c.style.setProperty('--ry',((x/r.width-.5)*10).toFixed(2)+'deg');
+        c.style.setProperty('--rx',((.5-y/r.height)*8).toFixed(2)+'deg');
+      });
+      c.addEventListener('mouseleave',()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+    });
+  }
+  document.querySelectorAll('input[name=course]').forEach(r=>r.addEventListener('change',()=>{
+    const c=r.closest('.c');c.classList.remove('burst');void c.offsetWidth;c.classList.add('burst');
+  }));
+  window.celebrate=function(el){
+    if(reduce)return;
+    const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=['#f5c542','#ff4d5e','#3ec9f0','#ffffff','#ff8a5c'];
+    for(let i=0;i<32;i++){
+      const sp=document.createElement('i'),a=Math.random()*Math.PI*2,d=80+Math.random()*140;
+      sp.className='spark';sp.style.left=cx+'px';sp.style.top=cy+'px';
+      sp.style.background=cols[i%cols.length];
+      sp.style.setProperty('--dx',Math.cos(a)*d+'px');sp.style.setProperty('--dy',(Math.sin(a)*d-40)+'px');
+      sp.style.setProperty('--rot',(Math.random()*540-270)+'deg');
+      document.body.appendChild(sp);setTimeout(()=>sp.remove(),1200);
+    }
+  };
+})();
+</script>
+
+<!-- ফ্লোটিং কন্টাক্ট বাটন -->
+<style>
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;width:62px;height:62px}
+.fab-main{position:absolute;inset:0;border:0;border-radius:50%;cursor:pointer;color:#fff;display:grid;place-items:center;
+  background:linear-gradient(135deg,#ff5a3c,#d3161f);box-shadow:0 14px 28px -8px rgba(232,48,42,.85),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.fab-main:hover{transform:scale(1.07)}
+.fab-main:active{transform:scale(.94)}
+.fab-main:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,90,60,.6);animation:fabPulse 2.4s ease-out infinite}
+.fab.open .fab-main:before{animation:none;opacity:0}
+@keyframes fabPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.fab-main svg{position:absolute;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+.fab-main .i-x{opacity:0;transform:rotate(-90deg) scale(.4)}
+.fab.open .i-chat{opacity:0;transform:rotate(90deg) scale(.4)}
+.fab.open .i-x{opacity:1;transform:none}
+.fab-item{position:absolute;left:7px;top:7px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
+  background:#fff;box-shadow:0 10px 22px -6px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transform:translate(0,0) scale(.3);
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+.fab-item:hover{box-shadow:0 14px 26px -6px rgba(0,0,0,.65)}
+.fab-item:focus-visible{outline:3px solid #f5c542}
+.fab.open .fab-item{opacity:1;pointer-events:auto}
+.fab.open .fab-item:nth-of-type(1){transform:translate(-76px,2px);transition-delay:.02s}
+.fab.open .fab-item:nth-of-type(2){transform:translate(-56px,-58px);transition-delay:.07s}
+.fab.open .fab-item:nth-of-type(3){transform:translate(-2px,-78px);transition-delay:.12s}
+.fab.open .fab-item:hover{transform:var(--t) scale(1.12)}
+.fab.open .fab-item:nth-of-type(1){--t:translate(-76px,2px)}
+.fab.open .fab-item:nth-of-type(2){--t:translate(-56px,-58px)}
+.fab.open .fab-item:nth-of-type(3){--t:translate(-2px,-78px)}
+.fab-item .tip{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
+  padding:5px 11px;border-radius:9px;background:#1d1763;color:#fff;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+@media(hover:hover){.fab-item:hover .tip{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fab-main:before{animation:none}.fab-item,.fab-main svg{transition-duration:.01s}}
+
+.fab-bubble{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px + 14px);z-index:39;
+  width:min(330px,calc(100vw - 36px));display:flex;gap:12px;align-items:flex-start;padding:14px 38px 14px 14px;border-radius:18px;
+  background:#fff;color:#1d1763;text-decoration:none;box-shadow:0 18px 40px -10px rgba(0,0,0,.55);
+  opacity:0;transform:translateY(12px) scale(.96);transform-origin:bottom right;pointer-events:none;
+  transition:opacity .35s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.fab-bubble.show{opacity:1;transform:none;pointer-events:auto}
+.fab-bubble:after{content:"";position:absolute;right:26px;bottom:-7px;width:16px;height:16px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.fab-bubble img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #f5c542}
+.fab-bubble b{display:block;font-size:15px;font-weight:700;line-height:1.3;margin-bottom:2px;font-family:'Poppins','Hind Siliguri',sans-serif}
+.fab-bubble span{display:block;font-size:14px;line-height:1.5;color:#3a3570;font-weight:500}
+.fab-bubble-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#6b6794;cursor:pointer;display:grid;place-items:center;padding:0}
+.fab-bubble-x:hover{background:#eeedf7;color:#1d1763}
+.fab.open ~ .fab-bubble{opacity:0!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){.fab-bubble{transition-duration:.01s}}
+</style>
+<div class="fab" id="fab">
+  <a class="fab-item" href="tel:+8801786945337" aria-label="ফোনে কল করুন" title="ফোনে কল করুন"><span class="tip">কল করুন</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>
+  <a class="fab-item" href="https://m.me/CITIPanchagarh" target="_blank" rel="noopener" aria-label="Messenger-এ মেসেজ করুন" title="Messenger"><span class="tip">Messenger</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#0084FF"><path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.91 1.45 5.5 3.72 7.2V22l3.4-1.87c.9.25 1.86.39 2.88.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2zm1 12.46-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8z"/></svg></a>
+  <a class="fab-item" href="https://wa.me/8801786945337?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%95%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%B8%20%E0%A6%B8%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A6%B0%E0%A7%8D%E0%A6%95%E0%A7%87%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener" aria-label="WhatsApp-এ মেসেজ করুন" title="WhatsApp"><span class="tip">WhatsApp</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#25D366"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.2L2 22l4.9-1.3A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-2.9.8.8-2.8-.2-.3a9 9 0 1 1 7.2 3.8zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.4-.1-.6.1-.7.9-.9 1.1-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.1c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.7 4.1c1.7.7 2.4.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg></a>
+  <button class="fab-main" id="fabBtn" type="button" aria-label="যোগাযোগ করুন" aria-expanded="false">
+    <svg class="i-chat" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg>
+    <svg class="i-x" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</div>
+<a class="fab-bubble" id="fabBubble" href="https://wa.me/8801786945337?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%95%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%B8%20%E0%A6%B8%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A6%B0%E0%A7%8D%E0%A6%95%E0%A7%87%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener" aria-label="WhatsApp-এ মেসেজ করুন">
+  <img src="data:image/jpeg;base64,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" alt="Sadia Jahan Sajin">
+  <div><b>Sadia Jahan Sajin</b><span>আসসালামু আলাইকুম! কোর্স নিয়ে কোনো প্রশ্ন আছে? হোয়াটসঅ্যাপে লিখুন, আমি নিজে উত্তর দেব।</span></div>
+  <button class="fab-bubble-x" id="fabBubbleX" type="button" aria-label="বন্ধ করুন"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</a>
+<script>
+(function(){
+  const fab=document.getElementById('fab'),btn=document.getElementById('fabBtn');
+  const set=o=>{fab.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+  const bub=document.getElementById('fabBubble'),bx=document.getElementById('fabBubbleX');
+  setTimeout(()=>bub.classList.add('show'),1500);
+  bx.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();bub.remove()});
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!fab.classList.contains('open'))});
+  document.addEventListener('click',e=>{if(!fab.contains(e.target))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
 })();
 </script>
 </body>
